@@ -14,7 +14,7 @@ import { renderScorecardMarkdown, runReplay } from "./replay/harness.js";
 const OUT_DIR = resolve(process.env.GUARDED_OPS_OUT ?? join(REPO_ROOT, "out"));
 const AUDIT_PATH = join(OUT_DIR, "audit.jsonl");
 
-const useColor = process.stdout.isTTY && process.env.NO_COLOR === undefined;
+const useColor = (process.stdout.isTTY || process.env.FORCE_COLOR === "1") && process.env.NO_COLOR === undefined;
 const paint = (code: string) => (s: string) => (useColor ? `\x1b[${code}m${s}\x1b[0m` : s);
 const bold = paint("1");
 const dim = paint("2");
@@ -164,6 +164,12 @@ function cmdAuditVerify(f: Flags) {
     process.exitCode = 1;
   }
 }
+
+// Exit quietly when piped into `head` and the reader closes early.
+process.stdout.on("error", (e: NodeJS.ErrnoException) => {
+  if (e.code === "EPIPE") process.exit(0);
+  throw e;
+});
 
 async function main() {
   const [cmd, ...rest] = process.argv.slice(2);

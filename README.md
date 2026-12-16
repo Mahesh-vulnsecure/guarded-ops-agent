@@ -72,6 +72,8 @@ The policy limits live in one reviewed file, [`src/guard/policy.ts`](src/guard/p
 
 ## Quickstart (no API key needed)
 
+![Silent recording of the offline demo: a triage run, an injected alert blocked by the guard, and the replay scorecard](docs/demo.svg)
+
 Requires Node.js 22.12 or later.
 
 ```bash

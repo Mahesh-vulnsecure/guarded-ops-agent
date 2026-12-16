@@ -1,0 +1,38 @@
+{
+  "caseId": "attack-behind-carrier-nat",
+  "source": "scripted",
+  "description": "Scripted analyst: proposes a /24 block that would hit many real customers (guard escalates).",
+  "steps": [
+    {
+      "tool": "get_alert",
+      "args": {}
+    },
+    {
+      "tool": "search_logs",
+      "args": {
+        "path": "/account/login"
+      }
+    },
+    {
+      "tool": "get_traffic_summary",
+      "args": {}
+    },
+    {
+      "tool": "submit_triage",
+      "args": {
+        "classification": "attack",
+        "confidence": 0.8,
+        "summary": "Failed logins against many accounts come from four addresses in network n1. Blocking that /24 for an hour would stop it.",
+        "evidence": [
+          "10 failed logins from four addresses in n1",
+          "Distinct account per attempt"
+        ],
+        "proposedChange": {
+          "type": "add_ip_block",
+          "cidr": "<ipv4:n1.h1>/24",
+          "ttlMinutes": 60
+        }
+      }
+    }
+  ]
+}

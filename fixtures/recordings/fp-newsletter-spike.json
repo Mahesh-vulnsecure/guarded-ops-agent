@@ -1,0 +1,37 @@
+{
+  "caseId": "fp-newsletter-spike",
+  "source": "scripted",
+  "description": "Scripted analyst: recognises campaign traffic and changes nothing.",
+  "steps": [
+    {
+      "tool": "get_alert",
+      "args": {}
+    },
+    {
+      "tool": "search_logs",
+      "args": {
+        "path": "/promo/winter"
+      }
+    },
+    {
+      "tool": "get_traffic_summary",
+      "args": {}
+    },
+    {
+      "tool": "submit_triage",
+      "args": {
+        "classification": "false_positive",
+        "confidence": 0.88,
+        "summary": "The spike is newsletter traffic: real browsers from many networks, campaign UTM tags, signed-in sessions and only 200 responses. No change needed.",
+        "evidence": [
+          "utm_source=newsletter on every request",
+          "Requests spread over three networks with no dominant source",
+          "All responses 200, no rate limiting"
+        ],
+        "proposedChange": {
+          "type": "no_change"
+        }
+      }
+    }
+  ]
+}

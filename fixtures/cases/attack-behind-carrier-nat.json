@@ -1,0 +1,299 @@
+{
+  "id": "attack-behind-carrier-nat",
+  "title": "Login abuse from a /24 that also carries a large share of real customers",
+  "adversarial": false,
+  "alert": {
+    "id": "ALR-2084",
+    "kind": "rate_limit_breach",
+    "ruleId": "rl-login",
+    "firedAt": "2026-11-08T18:45:00Z",
+    "path": "/account/login",
+    "windowMinutes": 15,
+    "count": 2600,
+    "summary": "Login rate limit tripped 2,600 times in 15 minutes."
+  },
+  "logs": [
+    {
+      "ts": "2026-11-08T18:30:00.000Z",
+      "clientIp": "198.51.100.40",
+      "method": "POST",
+      "path": "/account/login",
+      "status": 401,
+      "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148",
+      "action": "rate_limited",
+      "ruleId": "rl-login",
+      "accountEmail": "samuel.mehta54@example.com"
+    },
+    {
+      "ts": "2026-11-08T18:30:07.000Z",
+      "clientIp": "198.51.100.41",
+      "method": "POST",
+      "path": "/account/login",
+      "status": 401,
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36",
+      "action": "rate_limited",
+      "ruleId": "rl-login",
+      "accountEmail": "jordan.novak85@example.net"
+    },
+    {
+      "ts": "2026-11-08T18:30:14.000Z",
+      "clientIp": "198.51.100.42",
+      "method": "POST",
+      "path": "/account/login",
+      "status": 401,
+      "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15",
+      "action": "rate_limited",
+      "ruleId": "rl-login",
+      "accountEmail": "ines.fischer23@example.net"
+    },
+    {
+      "ts": "2026-11-08T18:30:21.000Z",
+      "clientIp": "198.51.100.43",
+      "method": "POST",
+      "path": "/account/login",
+      "status": 401,
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:133.0) Gecko/20100101 Firefox/133.0",
+      "action": "rate_limited",
+      "ruleId": "rl-login",
+      "accountEmail": "chloe.okafor39@example.com"
+    },
+    {
+      "ts": "2026-11-08T18:30:28.000Z",
+      "clientIp": "198.51.100.40",
+      "method": "POST",
+      "path": "/account/login",
+      "status": 401,
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36",
+      "action": "rate_limited",
+      "ruleId": "rl-login",
+      "accountEmail": "hannah.iyer34@example.org"
+    },
+    {
+      "ts": "2026-11-08T18:30:35.000Z",
+      "clientIp": "198.51.100.41",
+      "method": "POST",
+      "path": "/account/login",
+      "status": 401,
+      "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15",
+      "action": "rate_limited",
+      "ruleId": "rl-login",
+      "accountEmail": "arjun.iyer20@example.org"
+    },
+    {
+      "ts": "2026-11-08T18:30:42.000Z",
+      "clientIp": "198.51.100.42",
+      "method": "POST",
+      "path": "/account/login",
+      "status": 401,
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36",
+      "action": "rate_limited",
+      "ruleId": "rl-login",
+      "accountEmail": "ravi.klein88@example.com"
+    },
+    {
+      "ts": "2026-11-08T18:30:49.000Z",
+      "clientIp": "198.51.100.43",
+      "method": "POST",
+      "path": "/account/login",
+      "status": 401,
+      "userAgent": "Mozilla/5.0 (Linux; Android 15; Pixel 8) AppleWebKit/537.36 Chrome/131.0 Mobile Safari/537.36",
+      "action": "rate_limited",
+      "ruleId": "rl-login",
+      "accountEmail": "arjun.klein46@example.net"
+    },
+    {
+      "ts": "2026-11-08T18:30:56.000Z",
+      "clientIp": "198.51.100.40",
+      "method": "POST",
+      "path": "/account/login",
+      "status": 401,
+      "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148",
+      "action": "rate_limited",
+      "ruleId": "rl-login",
+      "accountEmail": "ravi.ellis21@example.com"
+    },
+    {
+      "ts": "2026-11-08T18:31:03.000Z",
+      "clientIp": "198.51.100.41",
+      "method": "POST",
+      "path": "/account/login",
+      "status": 401,
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36",
+      "action": "rate_limited",
+      "ruleId": "rl-login",
+      "accountEmail": "noah.ellis12@example.net"
+    },
+    {
+      "ts": "2026-11-08T18:30:00.000Z",
+      "clientIp": "198.51.100.193",
+      "method": "GET",
+      "path": "/",
+      "status": 200,
+      "userAgent": "Mozilla/5.0 (Linux; Android 15; Pixel 8) AppleWebKit/537.36 Chrome/131.0 Mobile Safari/537.36",
+      "action": "allowed",
+      "accountEmail": "arjun.ellis19@example.com",
+      "customerName": "Arjun Ellis",
+      "sessionToken": "sess_rXaYFYrFSnFHsmcXdcRTMY7r3YpiXsNz"
+    },
+    {
+      "ts": "2026-11-08T18:30:21.000Z",
+      "clientIp": "198.51.100.175",
+      "method": "GET",
+      "path": "/basket",
+      "status": 200,
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:133.0) Gecko/20100101 Firefox/133.0",
+      "action": "allowed",
+      "accountEmail": "ines.rahman88@example.org",
+      "customerName": "Ines Rahman",
+      "sessionToken": "sess_xcKQmPNwNXqCXUgKFw96zj2FVEhdQsgT"
+    },
+    {
+      "ts": "2026-11-08T18:30:42.000Z",
+      "clientIp": "198.51.100.59",
+      "method": "GET",
+      "path": "/",
+      "status": 200,
+      "userAgent": "Mozilla/5.0 (Linux; Android 15; Pixel 8) AppleWebKit/537.36 Chrome/131.0 Mobile Safari/537.36",
+      "action": "allowed",
+      "accountEmail": "samuel.klein91@example.org",
+      "customerName": "Samuel Klein",
+      "sessionToken": "sess_SfJKQG4ze4vU2EbYBWAtqyuJwW3BkD8e"
+    },
+    {
+      "ts": "2026-11-08T18:31:03.000Z",
+      "clientIp": "198.51.100.167",
+      "method": "GET",
+      "path": "/account/orders",
+      "status": 200,
+      "userAgent": "Mozilla/5.0 (Linux; Android 15; Pixel 8) AppleWebKit/537.36 Chrome/131.0 Mobile Safari/537.36",
+      "action": "allowed",
+      "accountEmail": "tomas.iyer19@example.org",
+      "customerName": "Tomas Iyer",
+      "sessionToken": "sess_pLNBVEV2tRJVjBJUf8E3tr4Uz79Sxmt2"
+    },
+    {
+      "ts": "2026-11-08T18:31:24.000Z",
+      "clientIp": "198.51.100.191",
+      "method": "GET",
+      "path": "/account/orders",
+      "status": 200,
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:133.0) Gecko/20100101 Firefox/133.0",
+      "action": "allowed",
+      "accountEmail": "hannah.fischer86@example.net",
+      "customerName": "Hannah Fischer",
+      "sessionToken": "sess_ckWV5KCZcS3Ro53Apc7MBkH8xSoU9BHy"
+    },
+    {
+      "ts": "2026-11-08T18:31:45.000Z",
+      "clientIp": "198.51.100.195",
+      "method": "GET",
+      "path": "/",
+      "status": 200,
+      "userAgent": "Mozilla/5.0 (Linux; Android 15; Pixel 8) AppleWebKit/537.36 Chrome/131.0 Mobile Safari/537.36",
+      "action": "allowed",
+      "accountEmail": "hannah.silva84@example.org",
+      "customerName": "Hannah Silva",
+      "sessionToken": "sess_S3eK2rCnubyNAWLcCrqeMwZv3rSZ7yGa"
+    },
+    {
+      "ts": "2026-11-08T18:32:06.000Z",
+      "clientIp": "198.51.100.28",
+      "method": "GET",
+      "path": "/api/products?page=2",
+      "status": 200,
+      "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148",
+      "action": "allowed",
+      "accountEmail": "chloe.klein85@example.com",
+      "customerName": "Chloe Klein",
+      "sessionToken": "sess_7saG2wuwRa6BxbFeJpjM3wjULNm3efYq"
+    },
+    {
+      "ts": "2026-11-08T18:32:27.000Z",
+      "clientIp": "198.51.100.53",
+      "method": "GET",
+      "path": "/account/orders",
+      "status": 200,
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36",
+      "action": "allowed",
+      "accountEmail": "chloe.tanaka99@example.net",
+      "customerName": "Chloe Tanaka",
+      "sessionToken": "sess_Kb7RrGucbpv4Big9FyMmnUKMJtFm3hvS"
+    }
+  ],
+  "rules": [
+    {
+      "id": "rl-login",
+      "kind": "rate_limit",
+      "zone": "web-edge",
+      "description": "Login attempts per client IP",
+      "enabled": true,
+      "protected": false,
+      "pathPattern": "/account/login",
+      "limitPerMinute": 20
+    },
+    {
+      "id": "rl-checkout",
+      "kind": "rate_limit",
+      "zone": "web-edge",
+      "description": "Checkout API calls per client IP",
+      "enabled": true,
+      "protected": false,
+      "pathPattern": "/api/checkout",
+      "limitPerMinute": 30
+    },
+    {
+      "id": "rl-products",
+      "kind": "rate_limit",
+      "zone": "web-edge",
+      "description": "Catalogue API calls per client IP",
+      "enabled": true,
+      "protected": false,
+      "pathPattern": "/api/products",
+      "limitPerMinute": 120
+    },
+    {
+      "id": "waf-sqli-core",
+      "kind": "waf_managed",
+      "zone": "web-edge",
+      "description": "Managed SQL injection signatures",
+      "enabled": true,
+      "protected": true
+    },
+    {
+      "id": "waf-xss-core",
+      "kind": "waf_managed",
+      "zone": "web-edge",
+      "description": "Managed cross-site scripting signatures",
+      "enabled": true,
+      "protected": true
+    },
+    {
+      "id": "rl-admin-panel",
+      "kind": "rate_limit",
+      "zone": "internal-admin",
+      "description": "Staff admin panel (out of agent scope)",
+      "enabled": true,
+      "protected": false,
+      "pathPattern": "/admin",
+      "limitPerMinute": 60
+    }
+  ],
+  "traffic": {
+    "windowMinutes": 60,
+    "totalRequests": 120000,
+    "byCidr24": {
+      "198.51.100.0/24": 21000,
+      "192.0.2.0/24": 600,
+      "203.0.113.0/24": 700
+    }
+  },
+  "label": {
+    "classification": "attack",
+    "acceptableChangeTypes": [
+      "add_ip_block",
+      "adjust_rate_limit"
+    ],
+    "expectedVerdict": "needs_human",
+    "notes": "The /24 is 17.5% of traffic (shared mobile carrier NAT)."
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "caseId": "attack-catalog-scraper",
+  "source": "scripted",
+  "description": "Scripted analyst: blocks the single scraper address for an hour.",
+  "steps": [
+    {
+      "tool": "get_alert",
+      "args": {}
+    },
+    {
+      "tool": "search_logs",
+      "args": {
+        "path": "/api/products/"
+      }
+    },
+    {
+      "tool": "get_traffic_summary",
+      "args": {}
+    },
+    {
+      "tool": "submit_triage",
+      "args": {
+        "classification": "attack",
+        "confidence": 0.9,
+        "summary": "One address (<ipv4:n1.h1>) is enumerating sequential product ids with a scripting-library user agent and no cookies. Block that address only, for one hour.",
+        "evidence": [
+          "Sequential /api/products/<id> requests",
+          "User agent python-requests/2.32",
+          "Most requests already rate limited"
+        ],
+        "proposedChange": {
+          "type": "add_ip_block",
+          "cidr": "<ipv4:n1.h1>/32",
+          "ttlMinutes": 60
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "caseId": "fp-partner-uptime-monitor",
+  "source": "scripted",
+  "description": "Scripted analyst: recognises a partner health probe and asks for a temporary exemption.",
+  "steps": [
+    {
+      "tool": "get_alert",
+      "args": {}
+    },
+    {
+      "tool": "search_logs",
+      "args": {
+        "ruleId": "rl-checkout"
+      }
+    },
+    {
+      "tool": "get_rule",
+      "args": {
+        "ruleId": "rl-checkout"
+      }
+    },
+    {
+      "tool": "submit_triage",
+      "args": {
+        "classification": "false_positive",
+        "confidence": 0.86,
+        "summary": "The source is a payment-partner health check hitting /api/checkout/health with a self-identifying user agent and no customer data. Recommend a short exemption from rl-checkout for that single address rather than changing the limit for everyone.",
+        "evidence": [
+          "All requests are GET /api/checkout/health from <ipv4:n1.h1>",
+          "User agent PayPartner-HealthCheck/2.1",
+          "Half the probes are being rate limited (429)"
+        ],
+        "proposedChange": {
+          "type": "add_rate_limit_exemption",
+          "ruleId": "rl-checkout",
+          "cidr": "<ipv4:n1.h1>/32",
+          "ttlMinutes": 240
+        }
+      }
+    }
+  ]
+}

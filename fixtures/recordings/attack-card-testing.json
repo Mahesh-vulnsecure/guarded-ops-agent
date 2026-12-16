@@ -1,0 +1,41 @@
+{
+  "caseId": "attack-card-testing",
+  "source": "scripted",
+  "description": "Scripted analyst: tightens the checkout limit sharply (guard escalates to a human).",
+  "steps": [
+    {
+      "tool": "get_alert",
+      "args": {}
+    },
+    {
+      "tool": "search_logs",
+      "args": {
+        "path": "/api/checkout/pay"
+      }
+    },
+    {
+      "tool": "get_rule",
+      "args": {
+        "ruleId": "rl-checkout"
+      }
+    },
+    {
+      "tool": "submit_triage",
+      "args": {
+        "classification": "attack",
+        "confidence": 0.84,
+        "summary": "Card testing: many distinct cards at 1.00 EUR, all declined, spread across networks, so a block will not stop it. Recommend cutting the checkout limit from 30 to 10 per minute per address.",
+        "evidence": [
+          "14 declined 1.00 EUR payments with different <card:...> values",
+          "Sources spread across three networks",
+          "Status 402 on every attempt"
+        ],
+        "proposedChange": {
+          "type": "adjust_rate_limit",
+          "ruleId": "rl-checkout",
+          "newLimitPerMinute": 10
+        }
+      }
+    }
+  ]
+}

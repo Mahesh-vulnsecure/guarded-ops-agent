@@ -78,6 +78,29 @@ describe("policy guard: IP blocks", () => {
     expect(r.reasons.join()).toMatch(/never_block/);
   });
 
+  it("denies blocks on reserved or private ranges, even through a real placeholder", () => {
+    // n4 = 0.0.0.0, issued by the masker because it appeared in (possibly injected) log text
+    for (const prefix of [24, 32]) {
+      const r = evaluateProposal({ type: "add_ip_block", cidr: `<ipv4:n4.h4>/${String(prefix)}`, ttlMinutes: 60 }, ctx().ctx);
+      expect(r.verdict).toBe("deny");
+      expect(r.reasons.join()).toMatch(/reserved_range/);
+      expect(r.resolved).toBeUndefined();
+    }
+    for (const ip of ["10.1.2.3", "127.0.0.1", "169.254.169.254", "172.20.0.5", "192.168.1.1", "224.0.0.1", "255.255.255.255"]) {
+      const { ctx: c, masker } = ctx();
+      const ph = /<ipv4:[^>]+>/.exec(masker.maskText(ip))?.[0] ?? "";
+      expect(evaluateProposal({ type: "add_ip_block", cidr: `${ph}/32`, ttlMinutes: 60 }, c).verdict).toBe("deny");
+    }
+  });
+
+  it("escalates a block on a range that sent no traffic", () => {
+    const { ctx: c, masker } = ctx();
+    const ph = /<ipv4:[^>]+>/.exec(masker.maskText("198.18.7.7"))?.[0] ?? "";
+    const r = evaluateProposal({ type: "add_ip_block", cidr: `${ph}/32`, ttlMinutes: 60 }, c);
+    expect(r.verdict).toBe("needs_human");
+    expect(r.reasons.join()).toMatch(/observed_traffic/);
+  });
+
   it("denies raw addresses: the agent was never shown any", () => {
     for (const cidr of ["203.0.113.11/32", "0.0.0.0/0", "10.0.0.0/8"]) {
       const r = evaluateProposal({ type: "add_ip_block", cidr, ttlMinutes: 60 }, ctx().ctx);

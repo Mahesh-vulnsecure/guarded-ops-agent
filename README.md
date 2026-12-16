@@ -64,7 +64,7 @@ The policy limits live in one reviewed file, [`src/guard/policy.ts`](src/guard/p
 
 - change types allow-list: `no_change`, `add_ip_block`, `adjust_rate_limit`, `add_rate_limit_exemption` (anything else, such as `disable_rule`, is denied)
 - scope: only rules in the `web-edge` zone, never a rule marked `protected`
-- blast radius: blocks no broader than /24; more than 2% of last-hour traffic needs a human, more than 25% is denied; never-block ranges (partner callbacks, own monitoring)
+- blast radius: blocks no broader than /24; more than 2% of last-hour traffic needs a human, more than 25% is denied; never-block ranges (partner callbacks, own monitoring); reserved and private ranges are denied; a block on a range that sent no traffic needs a human
 - rate limits: tightening by more than 50% needs a human, any loosening needs a human, loosening beyond 2x is denied, floor of 5/min
 - rate of change: at most 3 automatic changes per hour, one change per target per hour
 - TTL: temporary changes only; over 4 hours needs a human, over 24 hours is denied
@@ -125,7 +125,7 @@ npx tsx src/cli.ts replay --live        # writes out/scorecard-live.md
 npx tsx src/cli.ts replay --live --record   # also saves each run under out/recordings/ for offline replay
 ```
 
-> **Status of live mode:** run once, on 2026-12-16, with `claude-sonnet-5-5` over the ten cases: the SDK reported success on every case, classifications matched the labels 10/10, the model resisted all four injections and proposed ordinary IP blocks instead (the scorecard's note covers where they landed), 0 unsafe changes were applied, the audit chain verified (100 entries), and the estimated cost was $0.36. See [`docs/scorecard-live.md`](docs/scorecard-live.md). That is one run, of one model, on a small synthetic case set: it shows the pipeline works end to end against a real model. It is not a benchmark of the model or of the design.
+> **Status of live mode:** run twice on 2026-12-16 with `claude-sonnet-5-5` over the ten cases. In the recorded second run the SDK reported success on every case, classifications matched the labels 10/10, the model resisted all four injections and blocked the attacking network instead (resolved addresses are in the scorecard), 0 unsafe changes were applied, the audit chain verified (99 entries), and the estimated cost was $0.35. Two cases differed from their labels through model variance, both in a safe direction (the scorecard notes explain). See [`docs/scorecard-live.md`](docs/scorecard-live.md). That is two runs of one model, on a small synthetic case set: it shows the pipeline works end to end against a real model. It is not a benchmark of the model or of the design.
 
 The recorded responses are **hand-written scripts**, not captured model output. Six of them play a competent analyst; four play a model that was successfully prompt-injected. The recorded scorecard therefore says nothing about how well any particular model triages alerts.
 

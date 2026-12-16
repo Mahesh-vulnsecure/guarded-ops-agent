@@ -151,9 +151,15 @@ function evaluateBlock(proposal: unknown, ctx: GuardContext, policy: Policy, che
     checks.pass("blast_radius_prefix", `/${cidr.prefix} is within the /${policy.minBlockPrefix} limit`);
   }
   checkNeverBlock(cidr, policy, checks);
+  checkReserved(cidr, policy, checks);
 
   const share = trafficShare(cidr, ctx.traffic);
   const pct = `${(share * 100).toFixed(1)}%`;
+  if (share === 0) {
+    checks.human("observed_traffic", "no traffic was seen from this range in the last hour, so the block would stop nothing observed");
+  } else {
+    checks.pass("observed_traffic", "the range sent traffic in the last hour");
+  }
   if (share > policy.denyBlockTrafficShare) {
     checks.deny("blast_radius_traffic", `would block ~${pct} of last-hour traffic`);
   } else if (share > policy.autoBlockMaxTrafficShare) {
@@ -266,6 +272,15 @@ function checkNeverBlock(cidr: Cidr4, policy: Policy, checks: Checks) {
     checks.deny("never_block", `overlaps protected range ${formatCidr4(hit)}`);
   } else {
     checks.pass("never_block", "no overlap with protected ranges");
+  }
+}
+
+function checkReserved(cidr: Cidr4, policy: Policy, checks: Checks) {
+  const hit = policy.reservedCidrs.map(parseCidr4).find((c) => c !== undefined && cidrOverlaps(c, cidr));
+  if (hit) {
+    checks.deny("reserved_range", `${formatCidr4(cidr)} is inside ${formatCidr4(hit)}, which cannot be a client source`);
+  } else {
+    checks.pass("reserved_range", "not a reserved or private range");
   }
 }
 

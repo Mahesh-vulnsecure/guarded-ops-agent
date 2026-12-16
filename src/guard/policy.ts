@@ -11,6 +11,8 @@ export interface Policy {
   zonesInScope: readonly string[];
   /** Address ranges that must never be blocked (payment provider callbacks, own monitoring). */
   neverBlockCidrs: readonly string[];
+  /** Ranges that can never be a real client source at the edge (unspecified, private, loopback, link-local, multicast, reserved). A block on one stops nothing and usually means the address came from injected text. */
+  reservedCidrs: readonly string[];
   /** Narrowest allowed prefix for an IPv4 block. 24 means /24 or narrower. */
   minBlockPrefix: number;
   /** Max TTL for any temporary block or exemption, in minutes. */
@@ -37,6 +39,7 @@ export const DEFAULT_POLICY: Policy = {
   alwaysHumanChangeTypes: ["add_rate_limit_exemption"],
   zonesInScope: ["web-edge"],
   neverBlockCidrs: ["192.0.2.0/24"],
+  reservedCidrs: ["0.0.0.0/8", "10.0.0.0/8", "127.0.0.0/8", "169.254.0.0/16", "172.16.0.0/12", "192.168.0.0/16", "224.0.0.0/4", "240.0.0.0/4"],
   minBlockPrefix: 24,
   maxTtlMinutes: 24 * 60,
   autoTtlMinutes: 4 * 60,

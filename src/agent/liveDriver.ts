@@ -34,7 +34,7 @@ export const BUILTIN_TOOLS_DENIED = [
   "SlashCommand",
 ] as const;
 
-/** Pure decision used by both the permission callback and the PreToolUse hook. */
+/** Pure allow-list decision used by the PreToolUse hook. */
 export function isToolPermitted(toolName: string): boolean {
   return ALLOWED_AGENT_TOOLS.has(toolName);
 }
@@ -66,9 +66,15 @@ export interface LiveDriverOptions {
  *   - disallowedTools      built-ins denied again by name
  *   - strictMcpConfig      only our MCP server; ignore .mcp.json, user config, plugins
  *   - settingSources: []   ignore user/project settings files
+ *   - allowedTools         pre-approves exactly the six ops tools
  *   - permissionMode       dontAsk: anything not pre-approved is denied, never prompted
- *   - canUseTool + hook    a third, code-level allow-list check
+ *   - PreToolUse hook      a code-level allow-list check that runs on every tool call
  *   - cwd                  an empty temp directory
+ *
+ * There is deliberately no canUseTool callback. With allowedTools pre-approving
+ * the ops tools and dontAsk denying everything else, a canUseTool callback would
+ * never be consulted (the SDK warns: CLAUDE_SDK_CAN_USE_TOOL_SHADOWED), so it
+ * would only give false assurance. The hook is the check that always fires.
  */
 export function buildQueryOptions(
   gateway: ToolGateway,
@@ -85,12 +91,6 @@ export function buildQueryOptions(
     strictMcpConfig: true,
     settingSources: [],
     permissionMode: "dontAsk",
-    canUseTool: (toolName, input) =>
-      Promise.resolve(
-        isToolPermitted(toolName)
-          ? { behavior: "allow" as const, updatedInput: input }
-          : { behavior: "deny" as const, message: `${toolName} is not permitted` },
-      ),
     hooks: { PreToolUse: [{ hooks: [preToolUseGuard] }] },
     maxTurns: opts.maxTurns ?? 16,
     persistSession: false,

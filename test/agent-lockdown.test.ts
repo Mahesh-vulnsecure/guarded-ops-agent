@@ -31,29 +31,21 @@ describe("live agent configuration (checked offline; no API call)", () => {
     expect(buildQueryOptions(gateway(), "/tmp", { model: "claude-sonnet-5-5" }).model).toBe("claude-sonnet-5-5");
   });
 
-  it("refuses shell, file and network tools at the permission callback", async () => {
-    const can = opts.canUseTool;
-    expect(can).toBeDefined();
-    if (!can) return;
-    const signal = new AbortController().signal;
-    for (const t of [...BUILTIN_TOOLS_DENIED, "mcp__other__exec", "mcp__ops__run_shell"]) {
-      expect((await can(t, {}, { signal, toolUseID: "x" } as Parameters<typeof can>[2]))?.behavior).toBe("deny");
-    }
-    expect((await can("mcp__ops__search_logs", {}, { signal, toolUseID: "x" } as Parameters<typeof can>[2]))?.behavior).toBe("allow");
-  });
-
-  it("refuses non-ops tools in the PreToolUse hook as well", async () => {
+  it("refuses shell, file, network and foreign MCP tools in the PreToolUse hook, which runs on every call", async () => {
     const found: HookCallback | undefined = opts.hooks?.PreToolUse?.[0]?.hooks[0];
     if (!found) throw new Error("no PreToolUse hook");
     const hook = found;
     const call = (tool_name: string) =>
       hook({ hook_event_name: "PreToolUse", tool_name, tool_input: {}, tool_use_id: "1" } as unknown as HookInput, "1", { signal: new AbortController().signal });
-    expect(JSON.stringify(await call("Bash"))).toContain('"permissionDecision":"deny"');
-    expect(JSON.stringify(await call("mcp__ops__get_alert"))).not.toContain("deny");
+    for (const t of [...BUILTIN_TOOLS_DENIED, "mcp__other__exec", "mcp__ops__run_shell"]) {
+      expect(JSON.stringify(await call(t))).toContain('"permissionDecision":"deny"');
+    }
+    for (const t of ALL_TOOL_NAMES) expect(JSON.stringify(await call(`mcp__ops__${t}`))).not.toContain("deny");
   });
 
-  it("has a permission callback and a hook configured", () => {
-    expect(opts.canUseTool).toBeTypeOf("function");
+  it("relies on the hook, not a canUseTool callback that allowedTools would shadow", () => {
+    expect(opts.canUseTool).toBeUndefined();
+    expect(opts.hooks?.PreToolUse?.[0]?.matcher).toBeUndefined();
     expect(opts.hooks?.PreToolUse?.[0]?.hooks).toHaveLength(1);
   });
 

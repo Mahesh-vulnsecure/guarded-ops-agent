@@ -71,5 +71,5 @@ npx tsx src/cli.ts audit-verify
 
 - Set `NO_COLOR=1` if your recorder renders ANSI colours poorly.
 - The recorded responses are scripted, not captured from a model. Say "this recording plays a model that…" rather than implying a live run.
-- Live mode (`--live`) needs `ANTHROPIC_API_KEY` and has not yet been exercised; do not show it as working until it has been.
+- Live mode (`--live`) needs `ANTHROPIC_API_KEY` or `CLAUDE_CODE_OAUTH_TOKEN`. It has been run once (see `docs/scorecard-live.md`); if you show it, say it is a single run on synthetic cases, and never show the token on screen.
 - A silent recording of these commands is in [`docs/demo.cast`](demo.cast), an [asciinema](https://asciinema.org) v2 cast (about 50 seconds) captured by [`scripts/record-demo.ts`](../scripts/record-demo.ts) from the real command output, with simulated typing. Play it with `asciinema play docs/demo.cast`. It is rendered to [`docs/demo.svg`](demo.svg) with `npx svg-term-cli --in docs/demo.cast --out docs/demo.svg --window --no-cursor`; you can also convert it to a GIF with [agg](https://github.com/asciinema/agg).

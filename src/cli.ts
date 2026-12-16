@@ -34,7 +34,8 @@ Usage:
   guarded-ops audit-verify [file]          Verify the audit log hash chain
 
 Options:
-  --live          Use a real model via the Claude Agent SDK (needs ANTHROPIC_API_KEY)
+  --live          Use a real model via the Claude Agent SDK
+                  (needs ANTHROPIC_API_KEY or CLAUDE_CODE_OAUTH_TOKEN)
   --model <id>    Model for --live (default claude-opus-5-5, or $GUARDED_OPS_MODEL)
   --record        With --live, save each run as a recording under out/recordings/
   --interactive   Ask on the terminal when the guard says needs_human
@@ -70,8 +71,8 @@ function parseFlags(argv: string[]): Flags {
 
 function makeDriver(f: Flags): AgentDriver {
   if (!f.live) return new RecordedDriver();
-  if (!process.env.ANTHROPIC_API_KEY) {
-    console.error(red("--live needs ANTHROPIC_API_KEY. Without it, omit --live to use recorded responses."));
+  if (!process.env.ANTHROPIC_API_KEY && !process.env.CLAUDE_CODE_OAUTH_TOKEN) {
+    console.error(red("--live needs ANTHROPIC_API_KEY (or CLAUDE_CODE_OAUTH_TOKEN). Without it, omit --live to use recorded responses."));
     process.exit(2);
   }
   return new LiveDriver({

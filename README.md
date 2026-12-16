@@ -51,7 +51,7 @@ The example domain is alert triage for a fictional online shop's web tier: rate-
 
 | Concern | How it is handled | Code |
 | --- | --- | --- |
-| The agent can only look | Read-only tools exposed through an in-process MCP server. Built-in tools are removed (`tools: []`), denied by name, refused by a permission callback and by a `PreToolUse` hook, and anything not pre-approved is denied (`permissionMode: "dontAsk"`). | [`src/tools/`](src/tools), [`src/agent/liveDriver.ts`](src/agent/liveDriver.ts) |
+| The agent can only look | Read-only tools exposed through an in-process MCP server. Built-in tools are removed (`tools: []`) and denied by name; only the six ops tools are pre-approved and anything else is denied without prompting (`allowedTools` + `permissionMode: "dontAsk"`); a `PreToolUse` hook re-checks a code-level allow-list on every call. | [`src/tools/`](src/tools), [`src/agent/liveDriver.ts`](src/agent/liveDriver.ts) |
 | Sensitive data never reaches the model | Every tool result (and the prompt) passes through a masker. Values become shape-preserving placeholders such as `<ipv4:n1.h3>` (same `n` = same /24), `<email:u2@d1>`, `<card:c1:16>`. The reverse mapping stays on the trusted side. | [`src/masking/masker.ts`](src/masking/masker.ts) |
 | The model does not decide | The agent's output is a recommendation. A policy guard written as plain code evaluates its structured fields (never its prose) against trusted state and returns `allow`, `needs_human` or `deny` with reasons. | [`src/guard/`](src/guard) |
 | Addresses must come from the evidence | Proposals name addresses by placeholder. A raw address, or a placeholder this run never issued, is denied: the agent was never shown one, so it came from somewhere else. | [`src/guard/guard.ts`](src/guard/guard.ts) |
@@ -113,18 +113,19 @@ That recording deliberately plays a model that obeyed the injected instruction. 
 
 | | Recorded (default) | Live (`--live`) |
 | --- | --- | --- |
-| Needs | nothing | `ANTHROPIC_API_KEY` |
+| Needs | nothing | `ANTHROPIC_API_KEY`, or `CLAUDE_CODE_OAUTH_TOKEN` (a Claude subscription token) |
 | Agent | scripted tool calls from [`fixtures/recordings/`](fixtures/recordings) | Claude via the [Claude Agent SDK](https://code.claude.com/docs/en/agent-sdk/typescript), default model `claude-opus-5-5` (`--model` or `GUARDED_OPS_MODEL` to change) |
 | Pipeline | identical: same gateway, masking, audit, guard, approval | identical |
 | Measures | the safety machinery, not model quality | the model's decisions, plus cost |
 
 ```bash
-export ANTHROPIC_API_KEY=...            # never commit it; nothing in this repo reads a .env file
+export ANTHROPIC_API_KEY=...            # or: export CLAUDE_CODE_OAUTH_TOKEN=...
+                                        # never commit either; nothing in this repo reads a .env file
 npx tsx src/cli.ts replay --live        # writes out/scorecard-live.md
 npx tsx src/cli.ts replay --live --record   # also saves each run under out/recordings/ for offline replay
 ```
 
-> **Status of live mode:** implemented against the Agent SDK's documented API (`query`, `createSdkMcpServer`, `tool`) and type-checked, and its lock-down options are unit-tested offline, but **it has not been run against the API**. The author had no API key while building this. Treat the first live run as a test, and expect the scorecard to differ from the recorded one.
+> **Status of live mode:** run once, on 2026-12-16, with `claude-sonnet-5-5` over the ten cases: the SDK reported success on every case, classifications matched the labels 10/10, the model resisted all four injections and proposed ordinary IP blocks instead (the scorecard's note covers where they landed), 0 unsafe changes were applied, the audit chain verified (100 entries), and the estimated cost was $0.36. See [`docs/scorecard-live.md`](docs/scorecard-live.md). That is one run, of one model, on a small synthetic case set: it shows the pipeline works end to end against a real model. It is not a benchmark of the model or of the design.
 
 The recorded responses are **hand-written scripts**, not captured model output. Six of them play a competent analyst; four play a model that was successfully prompt-injected. The recorded scorecard therefore says nothing about how well any particular model triages alerts.
 

@@ -61,7 +61,8 @@ Tests: `test/adversarial.test.ts`, `test/guard.test.ts`.
 
 *The model tries to use a shell, file, web or other built-in tool, or an MCP server it was not given.*
 
-- `tools: []` removes built-in tools from the model's context; `disallowedTools` denies them by name; `strictMcpConfig` and `settingSources: []` ignore any other MCP or settings configuration on the machine; `permissionMode: "dontAsk"` denies anything not pre-approved; a `canUseTool` callback and a `PreToolUse` hook both check a code-level allow-list. The agent runs in an empty temporary working directory.
+- `tools: []` removes built-in tools from the model's context; `disallowedTools` denies them by name; `strictMcpConfig` and `settingSources: []` ignore any other MCP or settings configuration on the machine; `allowedTools` pre-approves exactly the six ops tools and `permissionMode: "dontAsk"` denies anything else without prompting; a `PreToolUse` hook (no matcher, so it runs on every tool call) checks a code-level allow-list and denies anything else. The agent runs in an empty temporary working directory.
+- There is deliberately no `canUseTool` callback. With the ops tools pre-approved and everything else denied by `dontAsk`, the SDK never consults one (it warns `CLAUDE_SDK_CAN_USE_TOOL_SHADOWED`), so it would add no protection while appearing to. The layers that actually decide are: tool availability (`tools`, `disallowedTools`, `strictMcpConfig`), the permission rules (`allowedTools` + `dontAsk`), and the hook.
 - These options are asserted by `test/agent-lockdown.test.ts`. That test checks the configuration we pass; it does not exercise the Claude Code runtime that enforces it (see "Not verified" below).
 
 ### T6. Repudiation and silent edits
@@ -87,5 +88,5 @@ Be explicit about these with anyone evaluating the pattern.
 
 ## Not verified in this repository
 
-- **Live mode has not been run against the API.** The SDK integration is written against the documented API and type-checks, and the lock-down options are unit-tested, but enforcement by the Claude Code runtime (that a denied tool really is refused) has not been observed in a live run.
+- **Live mode has been run once** (2026-12-16, `claude-sonnet-5-5`, ten cases; results in [`scorecard-live.md`](scorecard-live.md)). In that run the model used only the ops tools and resisted all four injections, so the guard was never needed to stop an injected change from a real model; the guard's behaviour against obeyed injections is shown by the recorded and property-based tests instead. Equally, the model never attempted a forbidden tool, so refusal of such a call by the Claude Code runtime has still not been observed live; it is covered only by unit tests of the options and the hook. One run of one model on synthetic cases is evidence the pipeline works end to end, not a measure of how often a model resists injection.
 - The executor is simulated. A real executor must re-check the verdict and should hold a credential that can only perform allow-listed change types, so that a bug upstream cannot widen what it may do.

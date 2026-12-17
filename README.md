@@ -4,6 +4,8 @@ A small, readable reference implementation of an operations agent that is safe t
 
 **The model investigates and explains. Deterministic code and a human decide.**
 
+▶ [Watch the narrated demo, under 3 minutes](https://mahesh-vulnsecure.github.io/portfolio/assets/videos/guarded-ops-agent-demo.mp4) (offline, synthetic data).
+
 ```mermaid
 flowchart LR
     alert([Alert]) --> agent
